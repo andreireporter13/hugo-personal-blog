@@ -3,13 +3,7 @@
 {{- if .Site.Params.ga_id }}
 <div id="cookie-banner" role="dialog" aria-modal="false" aria-labelledby="cb-title" hidden>
   <div id="cb-text">
-    <strong id="cb-title">🍪 Cookies &amp; analytics</strong>
-    <p>
-      With your permission I use <strong>Google Analytics</strong> to count visits: which pages get read,
-      your approximate country, device and browser. It sets cookies in your browser and sends this data to Google.
-      <strong>Reject all</strong> and nothing is loaded or stored. The site works the same.
-    </p>
-    <p class="cb-more"><a href="/privacy/">Privacy &amp; cookies policy</a></p>
+    <span id="cb-title">🍪 This site uses cookies for analytics. <a href="/privacy/" data-consent="manage">See cookies</a></span>
   </div>
   <div id="cookie-btns">
     <button type="button" data-consent="accept">Accept all</button>
@@ -146,6 +140,7 @@
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-consent]');
     if (t) {
+      if (t.tagName === 'A') e.preventDefault();
       switch (t.getAttribute('data-consent')) {
         case 'accept': save(true, true); break;
         case 'reject': save(false, false); break;

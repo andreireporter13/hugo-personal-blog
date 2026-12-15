@@ -167,7 +167,7 @@
         </p>
         <div class="about-stats">
           <div class="stat">
-            <span class="stat-n">{{ len .Site.RegularPages }}</span>
+            <span class="stat-n">{{ len (where .Site.RegularPages "Layout" "ne" "privacy") }}</span>
             <span class="stat-l">posts</span>
           </div>
           <div class="stat">
@@ -221,7 +221,7 @@
         <span class="flh-tags">tags</span>
       </div>
       <div class="file-list" id="file-list">
-        {{ range .Site.RegularPages }}
+        {{ range where .Site.RegularPages "Layout" "ne" "privacy" }}
         <a href="{{ .RelPermalink }}" class="file-row" data-cat="{{ with .Params.filter_as }}{{ . | lower }}{{ else }}{{ .Section | lower }}{{ end }}">
           <span class="file-date">{{ .Date.Format "Jan 02" }}</span>
           <span class="file-name">{{ with .File }}{{ .BaseFileName }}.md{{ else }}post.md{{ end }}</span>

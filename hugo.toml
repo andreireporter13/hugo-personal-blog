@@ -20,7 +20,7 @@ enableRobotsTXT = true
   github = "https://github.com/return1101"
   tiktok = "https://www.tiktok.com/@return1101.com"
   youtube = "https://www.youtube.com/@return1101"
-  ga_id = ""
+  ga_id = "G-DSLZ2Q8J3N"
   favicon = "favicon.png"
 
 [[params.interests]]

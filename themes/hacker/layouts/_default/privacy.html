@@ -1,0 +1,27 @@
+{{ define "main" }}
+<div class="page">
+  <header class="top-header">
+    <p class="site-name"><a href="/">return1101</a></p>
+    <p class="site-tagline">web scraping · reverse engineering · devops automation</p>
+  </header>
+  <section class="articles-block single-block">
+    <div class="art-header">
+      <div class="art-bar">
+        <span class="term-user">return1101@arch</span><span class="term-sep">:</span><span class="term-path">~</span><span class="term-dollar">$</span>
+        <span class="term-bartitle">cat privacy.md</span>
+      </div>
+      <div class="art-nav single-nav">
+        <a href="/" class="art-nav-link nav-home"><span class="nav-home-icon">⌂</span> cd ~/</a>
+        <a href="javascript:history.back()" class="art-nav-link nav-back">← back</a>
+      </div>
+    </div>
+    <div class="art-body single-body">
+      <h1 class="single-title">{{ .Title }}</h1>
+      <article class="post-content">
+        {{ .Content }}
+        {{ if .Site.Params.ga_id }}<p><button type="button" class="footer-btn" onclick="openCookieSettings()">🍪 Open cookie settings</button></p>{{ end }}
+      </article>
+    </div>
+  </section>
+</div>
+{{ end }}

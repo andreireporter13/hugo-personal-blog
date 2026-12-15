@@ -1,0 +1,177 @@
+{{- /* Cookie consent (GDPR / ePrivacy) + Google Consent Mode v2.
+       Nothing from Google is loaded until the visitor opts in. */ -}}
+{{- if .Site.Params.ga_id }}
+<div id="cookie-banner" role="dialog" aria-modal="false" aria-labelledby="cb-title" hidden>
+  <div id="cb-text">
+    <strong id="cb-title">🍪 Cookies &amp; analytics</strong>
+    <p>
+      With your permission I use <strong>Google Analytics</strong> to count visits: which pages get read,
+      your approximate country, device and browser. It sets cookies in your browser and sends this data to Google.
+      <strong>Reject all</strong> and nothing is loaded or stored. The site works the same.
+    </p>
+    <p class="cb-more"><a href="/privacy/">Privacy &amp; cookies policy</a></p>
+  </div>
+  <div id="cookie-btns">
+    <button type="button" data-consent="accept">Accept all</button>
+    <button type="button" data-consent="reject">Reject all</button>
+    <button type="button" data-consent="manage">Customize</button>
+  </div>
+</div>
+
+<div id="privacy-overlay" role="dialog" aria-modal="true" aria-labelledby="pm-title" hidden>
+  <div id="privacy-modal">
+    <div id="privacy-bar">
+      <span class="term-user">return1101@arch</span><span class="term-sep">:</span><span class="term-path">~</span><span class="term-dollar">$</span>
+      <span id="pm-title" style="color:var(--t2);font-size:0.82rem;margin-left:8px">cookie --preferences</span>
+      <button type="button" id="privacy-close" data-consent="close" aria-label="Close">✕</button>
+    </div>
+    <div id="privacy-content">
+      <p>Choose what you allow. Everything optional is <strong>off by default</strong>. You can change your mind at any time with the “cookie settings” button in the corner of the page.</p>
+
+      <label class="pref pref-locked">
+        <span class="pref-head"><strong>Strictly necessary</strong><input type="checkbox" checked disabled></span>
+        <span class="pref-desc">Remembers your cookie choice in your browser (<code>localStorage</code>, key <code>consent_v1</code>, kept up to 12 months). It contains no personal data and never leaves your device. Always on.</span>
+      </label>
+
+      <label class="pref">
+        <span class="pref-head"><strong>Analytics &amp; statistics</strong><input type="checkbox" id="pref-analytics"></span>
+        <span class="pref-desc">Google Analytics 4 (<code>analytics_storage</code>). Sets the cookies <code>_ga</code> and <code>_ga_*</code> (up to 2 years) to tell visitors apart and measure traffic: pages viewed, time on page, approximate location, device type. Provider: Google Ireland Ltd. / Google LLC.</span>
+      </label>
+
+      <label class="pref">
+        <span class="pref-head"><strong>Marketing, Google signals &amp; personalization</strong><input type="checkbox" id="pref-marketing"></span>
+        <span class="pref-desc">(<code>ad_storage</code>, <code>ad_user_data</code>, <code>ad_personalization</code>). Lets Google link analytics data with your Google account activity (Google signals) for cross-device reports and ad personalization. I show no ads on this site. Leave off if you prefer.</span>
+      </label>
+
+      <div id="pm-actions">
+        <button type="button" data-consent="save">Save my choices</button>
+        <button type="button" data-consent="accept">Accept all</button>
+        <button type="button" data-consent="reject">Reject all</button>
+      </div>
+      <p class="pm-foot"><a href="/privacy/">Read the full privacy &amp; cookies policy</a></p>
+    </div>
+  </div>
+</div>
+
+<button type="button" id="cookie-reopen" data-consent="manage" hidden>🍪 cookie settings</button>
+
+<script>
+(function () {
+  var GA_ID = '{{ .Site.Params.ga_id }}';
+  var KEY = 'consent_v1';          // storage key
+  var VERSION = 1;                 // bump when the policy changes to ask again
+  var MAX_AGE = 365 * 24 * 3600 * 1000; // 12 months
+
+  // Consent Mode v2: everything denied BEFORE any Google script exists.
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  window.gtag = gtag;
+  gtag('consent', 'default', {
+    ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+    analytics_storage: 'denied', functionality_storage: 'denied',
+    personalization_storage: 'denied', security_storage: 'granted',
+    wait_for_update: 500
+  });
+
+  var $ = function (id) { return document.getElementById(id); };
+  var banner = $('cookie-banner'), overlay = $('privacy-overlay'), reopen = $('cookie-reopen');
+  var cbAnalytics = $('pref-analytics'), cbMarketing = $('pref-marketing');
+  var gaLoaded = false;
+
+  function readConsent() {
+    try {
+      var c = JSON.parse(localStorage.getItem(KEY));
+      if (c && c.v === VERSION && Date.now() - c.ts < MAX_AGE) return c;
+    } catch (e) {}
+    return null;
+  }
+
+  function loadGA() {
+    if (gaLoaded) return;
+    gaLoaded = true;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(s);
+    gtag('js', new Date());
+    gtag('config', GA_ID);
+  }
+
+  function deleteGaCookies() {
+    var host = location.hostname, parts = host.split('.');
+    var domains = [host, '.' + host];
+    if (parts.length > 2) domains.push('.' + parts.slice(-2).join('.'));
+    document.cookie.split(';').forEach(function (c) {
+      var name = c.split('=')[0].trim();
+      if (name === '_ga' || name.indexOf('_ga_') === 0 || name === '_gid' || name.indexOf('_gat') === 0) {
+        document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+        domains.forEach(function (d) {
+          document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=' + d;
+        });
+      }
+    });
+  }
+
+  function apply(c) {
+    var a = c.analytics ? 'granted' : 'denied';
+    var m = c.marketing ? 'granted' : 'denied';
+    gtag('consent', 'update', {
+      analytics_storage: a, ad_storage: m, ad_user_data: m, ad_personalization: m
+    });
+    // Hard stop: with no analytics consent Google must not send anything at all.
+    window['ga-disable-' + GA_ID] = !c.analytics;
+    if (c.analytics) {
+      loadGA();
+    } else {
+      deleteGaCookies();
+    }
+  }
+
+  function save(analytics, marketing) {
+    var c = { v: VERSION, ts: Date.now(), analytics: !!analytics, marketing: !!marketing };
+    try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {}
+    apply(c);
+    banner.hidden = true;
+    overlay.hidden = true;
+    reopen.hidden = false;
+  }
+
+  function openPrefs() {
+    var c = readConsent() || {};
+    cbAnalytics.checked = !!c.analytics;
+    cbMarketing.checked = !!c.marketing;
+    overlay.hidden = false;
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-consent]');
+    if (t) {
+      switch (t.getAttribute('data-consent')) {
+        case 'accept': save(true, true); break;
+        case 'reject': save(false, false); break;
+        case 'save':   save(cbAnalytics.checked, cbMarketing.checked); break;
+        case 'manage': openPrefs(); break;
+        case 'close':  overlay.hidden = true; break;
+      }
+    } else if (e.target === overlay) {
+      overlay.hidden = true;
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !overlay.hidden) overlay.hidden = true;
+  });
+
+  // Make the "cookie settings" link on the privacy page work too.
+  window.openCookieSettings = openPrefs;
+
+  var saved = readConsent();
+  if (saved) {
+    apply(saved);
+    reopen.hidden = false;
+  } else {
+    try { localStorage.removeItem('cookies'); } catch (e) {} // old banner, different wording
+    banner.hidden = false;
+  }
+})();
+</script>
+{{- end }}
